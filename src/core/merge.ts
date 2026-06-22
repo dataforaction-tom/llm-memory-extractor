@@ -162,6 +162,37 @@ export async function applyMerge(doc: MemoryDocument, newContent: string): Promi
 }
 
 /**
+ * Merge every category that has unmerged confirmed facts into its document.
+ *
+ * Runs one LLM merge per category, sequentially (each call depends on the
+ * provider). Categories with no unmerged facts are skipped automatically
+ * (runMerge returns null). Reports progress via the optional callback.
+ */
+export async function mergeAllCategories(
+  onProgress?: (categoryName: string, index: number, total: number) => void,
+): Promise<{ mergedCategories: string[]; factsMerged: number }> {
+  const schema = await loadSchema();
+  const categories = schema.categories;
+
+  const mergedCategories: string[] = [];
+  let factsMerged = 0;
+
+  for (let i = 0; i < categories.length; i++) {
+    const category = categories[i];
+    onProgress?.(category.name, i + 1, categories.length);
+
+    const result = await runMerge(category.id);
+    if (!result) continue; // nothing to merge for this category
+
+    await applyMerge(result.document, result.newContent);
+    mergedCategories.push(category.name);
+    factsMerged += result.facts.length;
+  }
+
+  return { mergedCategories, factsMerged };
+}
+
+/**
  * Save a manual edit to a document.
  */
 export async function saveManualEdit(doc: MemoryDocument, newContent: string): Promise<MemoryDocument> {

@@ -1,7 +1,7 @@
 import { useState, useEffect } from 'preact/hooks';
 import { getAllDocuments, getAllFacts } from '@/storage/db';
 import { loadSchema } from '@/core/schema';
-import { getUnmergedFacts, runMerge, applyMerge, saveManualEdit, restoreVersion } from '@/core/merge';
+import { getUnmergedFacts, runMerge, applyMerge, saveManualEdit, restoreVersion, mergeAllCategories } from '@/core/merge';
 import { renderMarkdown } from '@/core/render-markdown';
 import { DiffView } from '../components/DiffView';
 import { VersionHistory } from '../components/VersionHistory';
@@ -19,6 +19,8 @@ export function Documents() {
   const [docs, setDocs] = useState<DocSummary[]>([]);
   const [selectedDoc, setSelectedDoc] = useState<MemoryDocument | null>(null);
   const [loading, setLoading] = useState(true);
+  const [mergingAll, setMergingAll] = useState(false);
+  const [mergeProgress, setMergeProgress] = useState('');
 
   useEffect(() => {
     load();
@@ -78,15 +80,47 @@ export function Documents() {
     setLoading(false);
   }
 
+  async function handleMergeAll() {
+    setMergingAll(true);
+    try {
+      const result = await mergeAllCategories((name, index, total) => {
+        setMergeProgress(`Merging ${name} (${index}/${total})…`);
+      });
+      alert(
+        `Merged ${result.factsMerged} fact${result.factsMerged !== 1 ? 's' : ''} ` +
+        `across ${result.mergedCategories.length} ` +
+        `categor${result.mergedCategories.length !== 1 ? 'ies' : 'y'}.`,
+      );
+    } catch (e) {
+      alert('Merge all failed: ' + (e as Error).message);
+    }
+    setMergeProgress('');
+    setMergingAll(false);
+    await load();
+  }
+
   if (selectedDoc) {
     return <DocumentEditor doc={selectedDoc} onBack={() => { setSelectedDoc(null); load(); }} />;
   }
 
   if (loading) return <div class="p-4 text-sm text-ink-muted">Loading documents...</div>;
 
+  const totalUnmerged = docs.reduce((sum, s) => sum + s.unmergedCount, 0);
+
   return (
     <div class="p-4 space-y-3">
-      <h3 class="text-sm font-serif text-ink">Memory Documents</h3>
+      <div class="flex items-center justify-between gap-2">
+        <h3 class="text-sm font-serif text-ink">Memory Documents</h3>
+        {totalUnmerged > 0 && (
+          <button
+            onClick={handleMergeAll}
+            disabled={mergingAll}
+            class="text-xs px-3 py-1.5 bg-accent text-surface rounded-md hover:bg-accent-hover disabled:opacity-50 transition-colors whitespace-nowrap"
+          >
+            {mergingAll ? (mergeProgress || 'Merging…') : `Merge all (${totalUnmerged})`}
+          </button>
+        )}
+      </div>
 
       {docs.length === 0 ? (
         <div class="text-center py-12">
