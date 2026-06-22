@@ -1,6 +1,8 @@
 import { useState, useEffect } from 'preact/hooks';
 import { ProviderConfig } from '../components/ProviderConfig';
 import { exportAsJSON, importFromJSON, downloadFile } from '@/storage/export';
+import { exportAsOkfBundle } from '@/storage/okf-export';
+import { importOkfBundle } from '@/storage/okf-import';
 import { factsToMarkdown } from '@/core/markdown';
 import { getAllFacts, clearAllFacts, clearAllConversations, getDocument } from '@/storage/db';
 import { loadSchema, resetSchema } from '@/core/schema';
@@ -52,6 +54,35 @@ export function Settings() {
   async function handleExportJSON() {
     const json = await exportAsJSON();
     downloadFile(json, 'llm-memory-backup.json', 'application/json');
+  }
+
+  async function handleExportOkf() {
+    try {
+      await exportAsOkfBundle();
+    } catch (e) {
+      alert('OKF export failed: ' + (e as Error).message);
+    }
+  }
+
+  async function handleImportOkf() {
+    const input = document.createElement('input');
+    input.type = 'file'; input.accept = '.zip';
+    input.onchange = async () => {
+      const file = input.files?.[0];
+      if (!file) return;
+      try {
+        const bytes = new Uint8Array(await file.arrayBuffer());
+        const result = await importOkfBundle(bytes);
+        alert(
+          `OKF import complete.\n` +
+          `${result.factsAdded} facts added (${result.factsSkipped} duplicates skipped, pending review).\n` +
+          `${result.documentsImported} documents imported.`,
+        );
+      } catch (e) {
+        alert('OKF import failed: ' + (e as Error).message);
+      }
+    };
+    input.click();
   }
 
   async function handleImportJSON() {
@@ -178,15 +209,29 @@ export function Settings() {
           <button onClick={handleExportJSON} class="text-xs px-3 py-1.5 border border-border rounded-md hover:bg-ivory transition-colors text-ink-secondary">
             Export JSON
           </button>
+          <button onClick={handleExportOkf} class="text-xs px-3 py-1.5 border border-border rounded-md hover:bg-ivory transition-colors text-ink-secondary">
+            Export OKF bundle
+          </button>
         </div>
+        <p class="text-[11px] text-ink-muted mt-2">
+          OKF is an open, portable format (markdown + frontmatter) for sharing memory across tools.
+        </p>
       </section>
 
       {/* Import */}
       <section>
         <h3 class="text-sm font-serif text-ink mb-3">Import</h3>
-        <button onClick={handleImportJSON} class="text-xs px-3 py-1.5 border border-border rounded-md hover:bg-ivory transition-colors text-ink-secondary">
-          Import JSON Backup
-        </button>
+        <div class="flex gap-2">
+          <button onClick={handleImportJSON} class="text-xs px-3 py-1.5 border border-border rounded-md hover:bg-ivory transition-colors text-ink-secondary">
+            Import JSON Backup
+          </button>
+          <button onClick={handleImportOkf} class="text-xs px-3 py-1.5 border border-border rounded-md hover:bg-ivory transition-colors text-ink-secondary">
+            Import OKF bundle
+          </button>
+        </div>
+        <p class="text-[11px] text-ink-muted mt-2">
+          JSON restore replaces everything. OKF import adds to your memory (deduped, pending review).
+        </p>
       </section>
 
       {/* Danger zone */}
