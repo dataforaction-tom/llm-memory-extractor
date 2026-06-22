@@ -29,6 +29,8 @@ async function saveKeyForProvider(providerType: string, apiKey: string) {
   await chrome.storage.local.set({ [API_KEYS_STORAGE_KEY]: keys });
 }
 
+const inputClass = "w-full text-sm bg-surface border border-border rounded-md px-2.5 py-1.5 focus:outline-none focus:ring-2 focus:ring-accent/30 focus:border-accent text-ink placeholder:text-ink-muted";
+
 export function ProviderConfig({ config, onChange }: Props) {
   const [models, setModels] = useState<string[]>([]);
   const [testing, setTesting] = useState(false);
@@ -36,7 +38,6 @@ export function ProviderConfig({ config, onChange }: Props) {
   const [showKey, setShowKey] = useState(false);
 
   useEffect(() => {
-    // Load models when config changes
     loadModels();
   }, [config.type, config.apiKey, config.endpoint]);
 
@@ -69,45 +70,40 @@ export function ProviderConfig({ config, onChange }: Props) {
 
   return (
     <div class="space-y-3">
-      {/* Provider selection */}
       <div>
-        <label class="text-xs text-gray-500 block mb-1">LLM Provider</label>
+        <label class="text-[11px] text-ink-muted block mb-1">LLM Provider</label>
         <select
           value={config.type}
           onChange={async (e) => {
-            // Save current key before switching
             if (config.apiKey) {
               await saveKeyForProvider(config.type, config.apiKey);
             }
             const newType = (e.target as HTMLSelectElement).value as ProviderType;
-            // Restore saved key for new provider
             const savedKeys = await loadSavedKeys();
             onChange({ ...config, type: newType, apiKey: savedKeys[newType] || '', model: '' });
           }}
-          class="w-full text-sm border border-gray-200 rounded px-2 py-1.5 focus:outline-none focus:ring-1 focus:ring-green-500"
+          class={inputClass}
         >
           {PROVIDERS.map(p => <option key={p.type} value={p.type}>{p.name}</option>)}
         </select>
       </div>
 
-      {/* Endpoint (Ollama + GreenPT) */}
       {(config.type === 'ollama' || config.type === 'greenpt') && (
         <div>
-          <label class="text-xs text-gray-500 block mb-1">Endpoint URL</label>
+          <label class="text-[11px] text-ink-muted block mb-1">Endpoint URL</label>
           <input
             type="text"
             value={config.endpoint || (config.type === 'ollama' ? 'http://localhost:11434' : 'https://api.greenpt.ai/v1')}
             onInput={(e) => onChange({ ...config, endpoint: (e.target as HTMLInputElement).value })}
-            class="w-full text-sm border border-gray-200 rounded px-2 py-1.5 focus:outline-none focus:ring-1 focus:ring-green-500"
+            class={inputClass}
           />
         </div>
       )}
 
-      {/* API Key */}
       {needsApiKey && (
         <div>
-          <label class="text-xs text-gray-500 block mb-1">API Key</label>
-          <div class="flex gap-1">
+          <label class="text-[11px] text-ink-muted block mb-1">API Key</label>
+          <div class="flex gap-1.5">
             <input
               type={showKey ? 'text' : 'password'}
               value={config.apiKey || ''}
@@ -117,23 +113,22 @@ export function ProviderConfig({ config, onChange }: Props) {
                 onChange({ ...config, apiKey: newKey });
               }}
               placeholder="sk-..."
-              class="flex-1 text-sm border border-gray-200 rounded px-2 py-1.5 focus:outline-none focus:ring-1 focus:ring-green-500"
+              class={`flex-1 ${inputClass}`}
             />
-            <button onClick={() => setShowKey(!showKey)} class="text-xs px-2 border border-gray-200 rounded hover:bg-gray-50">
+            <button onClick={() => setShowKey(!showKey)} class="text-[11px] px-2.5 border border-border rounded-md hover:bg-ivory transition-colors text-ink-secondary">
               {showKey ? 'Hide' : 'Show'}
             </button>
           </div>
         </div>
       )}
 
-      {/* Model selection */}
       <div>
-        <label class="text-xs text-gray-500 block mb-1">Model</label>
+        <label class="text-[11px] text-ink-muted block mb-1">Model</label>
         {models.length > 0 ? (
           <select
             value={config.model || ''}
             onChange={(e) => onChange({ ...config, model: (e.target as HTMLSelectElement).value })}
-            class="w-full text-sm border border-gray-200 rounded px-2 py-1.5 focus:outline-none focus:ring-1 focus:ring-green-500"
+            class={inputClass}
           >
             <option value="">Select a model</option>
             {models.map(m => <option key={m} value={m}>{m}</option>)}
@@ -144,22 +139,21 @@ export function ProviderConfig({ config, onChange }: Props) {
             value={config.model || ''}
             onInput={(e) => onChange({ ...config, model: (e.target as HTMLInputElement).value })}
             placeholder="e.g., llama3"
-            class="w-full text-sm border border-gray-200 rounded px-2 py-1.5 focus:outline-none focus:ring-1 focus:ring-green-500"
+            class={inputClass}
           />
         )}
       </div>
 
-      {/* Test connection */}
       <div class="flex items-center gap-2">
         <button
           onClick={testConnection}
           disabled={testing}
-          class="text-xs px-3 py-1.5 bg-green-500 text-white rounded hover:bg-green-600 disabled:opacity-50"
+          class="text-xs px-3 py-1.5 bg-accent text-surface rounded-md hover:bg-accent-hover disabled:opacity-50 transition-colors"
         >
           {testing ? 'Testing...' : 'Test Connection'}
         </button>
-        {testResult === 'success' && <span class="text-xs text-green-600">Connected!</span>}
-        {testResult === 'failed' && <span class="text-xs text-red-600">Connection failed</span>}
+        {testResult === 'success' && <span class="text-[11px] text-sage font-medium">Connected!</span>}
+        {testResult === 'failed' && <span class="text-[11px] text-rose font-medium">Connection failed</span>}
       </div>
     </div>
   );
