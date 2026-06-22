@@ -12,59 +12,52 @@ export function FactCard({ fact, onConfirm, onReject, onDelete }: FactCardProps)
     || (fact.value.items as string[] | undefined)?.join(', ')
     || Object.entries(fact.value).map(([k, v]) => `${k}: ${v}`).join(', ');
 
-  const confidenceColor = fact.confidence >= 0.8 ? 'bg-green-500'
-    : fact.confidence >= 0.5 ? 'bg-yellow-500' : 'bg-red-500';
+  const statusColor = fact.status === 'confirmed' ? 'bg-sage'
+    : fact.status === 'pending' ? 'bg-ochre' : 'bg-ink-muted';
+
+  const confidenceColor = fact.confidence >= 0.8 ? 'bg-sage'
+    : fact.confidence >= 0.5 ? 'bg-ochre' : 'bg-rose';
 
   return (
-    <div class="bg-white rounded-lg border border-gray-200 p-3 space-y-2">
-      {/* Header: category + status */}
+    <div class="bg-surface rounded-md border border-border p-3 space-y-2">
       <div class="flex items-center justify-between">
-        <span class="text-xs font-medium px-2 py-0.5 rounded-full bg-blue-100 text-blue-700">
+        <span class="text-[11px] font-medium text-accent">
           {fact.categoryId}
         </span>
-        <div class="flex items-center gap-1">
+        <div class="flex items-center gap-1.5">
           {fact.piiWarning && (
-            <span class="text-xs px-1.5 py-0.5 rounded bg-red-100 text-red-700">PII</span>
+            <span class="text-[10px] px-1.5 py-0.5 rounded bg-rose-light text-rose font-medium">PII</span>
           )}
-          <span class={`text-xs px-1.5 py-0.5 rounded ${
-            fact.status === 'pending' ? 'bg-yellow-100 text-yellow-700'
-            : fact.status === 'confirmed' ? 'bg-green-100 text-green-700'
-            : 'bg-gray-100 text-gray-500'
-          }`}>
-            {fact.status}
-          </span>
+          <span class={`inline-block w-1.5 h-1.5 rounded-full ${statusColor}`} title={fact.status} />
+          <span class="text-[11px] text-ink-muted">{fact.status}</span>
         </div>
       </div>
 
-      {/* Key + value */}
       <div>
-        <p class="text-sm font-medium text-gray-900">{fact.key.replace(/_/g, ' ')}</p>
-        <p class="text-sm text-gray-600">{valueText}</p>
+        <p class="text-sm font-medium text-ink leading-snug">{fact.key.replace(/_/g, ' ')}</p>
+        <p class="text-sm text-ink-secondary mt-0.5">{valueText}</p>
       </div>
 
-      {/* Confidence bar */}
       <div class="flex items-center gap-2">
-        <div class="flex-1 h-1.5 bg-gray-200 rounded-full overflow-hidden">
+        <div class="flex-1 h-1 bg-border-light rounded-full overflow-hidden">
           <div class={`h-full ${confidenceColor} rounded-full`} style={{ width: `${fact.confidence * 100}%` }} />
         </div>
-        <span class="text-xs text-gray-400">{(fact.confidence * 100).toFixed(0)}%</span>
+        <span class="text-[11px] text-ink-muted">{(fact.confidence * 100).toFixed(0)}%</span>
       </div>
 
-      {/* Evidence quote */}
       {fact.evidenceQuote && (
-        <p class="text-xs text-gray-400 italic truncate">"{fact.evidenceQuote}"</p>
+        <p class="text-xs text-ink-muted italic leading-relaxed truncate">"{fact.evidenceQuote}"</p>
       )}
 
-      {/* Actions (only for pending) */}
       {fact.status === 'pending' && (
         <div class="flex gap-2 pt-1">
-          <button onClick={() => onConfirm(fact.id)} class="flex-1 text-xs py-1 bg-green-50 text-green-700 rounded hover:bg-green-100">
+          <button onClick={() => onConfirm(fact.id)} class="flex-1 text-xs py-1.5 text-sage font-medium rounded-md hover:bg-sage-faint transition-colors">
             Confirm
           </button>
-          <button onClick={() => onReject(fact.id)} class="flex-1 text-xs py-1 bg-red-50 text-red-700 rounded hover:bg-red-100">
+          <button onClick={() => onReject(fact.id)} class="flex-1 text-xs py-1.5 text-rose font-medium rounded-md hover:bg-rose-faint transition-colors">
             Reject
           </button>
-          <button onClick={() => onDelete(fact.id)} class="text-xs py-1 px-2 text-gray-400 rounded hover:bg-gray-100">
+          <button onClick={() => onDelete(fact.id)} class="text-xs py-1.5 px-2 text-ink-muted rounded-md hover:bg-ivory transition-colors">
             ✕
           </button>
         </div>

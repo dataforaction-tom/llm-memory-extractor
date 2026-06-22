@@ -120,65 +120,65 @@ export function SchemaEditor() {
     }
   }
 
-  if (!schema) return <div class="p-4">Loading...</div>;
+  if (!schema) return <div class="p-4 text-sm text-ink-muted">Loading...</div>;
 
   return (
     <div class="p-4 space-y-6">
-      {/* Save indicator */}
-      {saveStatus && <div class="text-xs text-green-600 text-center">{saveStatus}</div>}
+      {saveStatus && <div class="text-[11px] text-sage text-center font-medium">{saveStatus}</div>}
 
       {/* Categories */}
-      <div>
-        <h3 class="font-medium text-gray-900 mb-3">Categories</h3>
+      <section>
+        <h3 class="text-sm font-serif text-ink mb-3">Categories</h3>
         <div class="space-y-2">
           {schema.categories.map(cat => (
             <CategoryEditor key={cat.id} category={cat} onChange={updateCategory} onDelete={deleteCategory} />
           ))}
         </div>
-        <button onClick={addCategory} class="mt-2 text-sm text-green-600 hover:text-green-700">+ Add Category</button>
-      </div>
+        <button onClick={addCategory} class="mt-3 text-xs text-accent hover:text-accent-hover font-medium transition-colors">+ Add Category</button>
+      </section>
 
       {/* Global rules */}
-      <div>
-        <h3 class="font-medium text-gray-900 mb-3">Global Rules</h3>
+      <section>
+        <h3 class="text-sm font-serif text-ink mb-3">Global Rules</h3>
         {schema.globalRules.map((rule, i) => (
-          <div key={i} class="flex gap-1 mb-1">
+          <div key={i} class="flex gap-1 mb-1.5">
             <input type="text" value={rule} onInput={(e) => updateGlobalRule(i, (e.target as HTMLInputElement).value)}
-              class="flex-1 text-sm border border-gray-200 rounded px-2 py-1 focus:outline-none focus:ring-1 focus:ring-green-500" />
-            <button onClick={() => removeGlobalRule(i)} class="text-xs text-red-400 px-1">✕</button>
+              class="flex-1 text-sm bg-surface border border-border rounded-md px-2.5 py-1.5 focus:outline-none focus:ring-2 focus:ring-accent/30 focus:border-accent text-ink" />
+            <button onClick={() => removeGlobalRule(i)} class="text-xs text-rose px-1.5 hover:bg-rose-faint rounded transition-colors">✕</button>
           </div>
         ))}
-        <button onClick={addGlobalRule} class="text-xs text-green-600">+ Add rule</button>
-      </div>
+        <button onClick={addGlobalRule} class="text-xs text-accent hover:text-accent-hover font-medium transition-colors">+ Add rule</button>
+      </section>
 
       {/* PII rules */}
-      <div>
-        <h3 class="font-medium text-gray-900 mb-3">PII Rules</h3>
+      <section>
+        <h3 class="text-sm font-serif text-ink mb-3">PII Rules</h3>
         {schema.piiRules.map((rule, i) => (
-          <div key={rule.id} class="flex gap-1 mb-1 items-center">
+          <div key={rule.id} class="flex gap-1.5 mb-1.5 items-center">
             <select value={rule.type} onChange={(e) => updatePIIRule(i, { ...rule, type: (e.target as HTMLSelectElement).value as 'keyword' | 'regex' })}
-              class="text-xs border border-gray-200 rounded px-1 py-1">
+              class="text-xs bg-surface border border-border rounded-md px-1.5 py-1.5 text-ink-secondary">
               <option value="keyword">Keyword</option>
               <option value="regex">Regex</option>
             </select>
             <input type="text" value={rule.pattern} placeholder="Pattern"
               onInput={(e) => updatePIIRule(i, { ...rule, pattern: (e.target as HTMLInputElement).value })}
-              class="flex-1 text-sm border border-gray-200 rounded px-2 py-1 focus:outline-none focus:ring-1 focus:ring-green-500" />
+              class="flex-1 text-sm bg-surface border border-border rounded-md px-2.5 py-1.5 focus:outline-none focus:ring-2 focus:ring-accent/30 focus:border-accent text-ink placeholder:text-ink-muted" />
             <label class="flex items-center">
               <input type="checkbox" checked={rule.enabled}
-                onChange={() => updatePIIRule(i, { ...rule, enabled: !rule.enabled })} />
+                onChange={() => updatePIIRule(i, { ...rule, enabled: !rule.enabled })}
+                class="accent-accent" />
             </label>
-            <button onClick={() => removePIIRule(i)} class="text-xs text-red-400 px-1">✕</button>
+            <button onClick={() => removePIIRule(i)} class="text-xs text-rose px-1.5 hover:bg-rose-faint rounded transition-colors">✕</button>
           </div>
         ))}
-        <button onClick={addPIIRule} class="text-xs text-green-600">+ Add PII rule</button>
-      </div>
+        <button onClick={addPIIRule} class="text-xs text-accent hover:text-accent-hover font-medium transition-colors">+ Add PII rule</button>
+      </section>
 
       {/* Footer actions */}
       <div class="flex gap-2 flex-wrap">
-        <button onClick={exportSchema} class="text-xs px-3 py-1.5 border border-gray-200 rounded hover:bg-gray-50">Export Schema</button>
-        <button onClick={importSchema} class="text-xs px-3 py-1.5 border border-gray-200 rounded hover:bg-gray-50">Import Schema</button>
-        <button onClick={handleReset} class="text-xs px-3 py-1.5 border border-red-200 text-red-600 rounded hover:bg-red-50">Reset to Defaults</button>
+        <button onClick={exportSchema} class="text-xs px-3 py-1.5 border border-border rounded-md hover:bg-ivory transition-colors text-ink-secondary">Export Schema</button>
+        <button onClick={importSchema} class="text-xs px-3 py-1.5 border border-border rounded-md hover:bg-ivory transition-colors text-ink-secondary">Import Schema</button>
+        <button onClick={handleReset} class="text-xs px-3 py-1.5 border border-rose-light text-rose rounded-md hover:bg-rose-faint transition-colors">Reset to Defaults</button>
       </div>
     </div>
   );

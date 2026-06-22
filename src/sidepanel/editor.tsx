@@ -36,21 +36,21 @@ function PopOutEditor() {
     setTimeout(() => setSaveMsg(''), 2000);
   }
 
-  if (!doc) return <div class="p-8 text-gray-500">Loading...</div>;
+  if (!doc) return <div class="p-8 text-ink-muted">Loading...</div>;
 
   return (
     <div class="flex flex-col h-screen">
       {/* Top bar */}
-      <div class="flex items-center gap-3 px-4 py-3 border-b border-gray-200 bg-white">
-        <h1 class="text-lg font-semibold text-gray-900">{doc.title}</h1>
-        <span class="text-xs text-gray-400">v{doc.version}</span>
+      <div class="flex items-center gap-3 px-4 py-3 border-b border-border bg-surface">
+        <h1 class="text-lg font-serif text-ink">{doc.title}</h1>
+        <span class="text-xs text-ink-muted">v{doc.version}</span>
         <div class="flex-1" />
-        {saveMsg && <span class="text-sm text-green-600">{saveMsg}</span>}
+        {saveMsg && <span class="text-sm text-sage font-medium">{saveMsg}</span>}
         {hasChanges && (
           <button
             onClick={handleSave}
             disabled={saving}
-            class="text-sm px-4 py-1.5 bg-green-500 text-white rounded hover:bg-green-600 disabled:opacity-50"
+            class="text-sm px-4 py-1.5 bg-accent text-surface rounded-md hover:bg-accent-hover disabled:opacity-50 transition-colors"
           >
             {saving ? 'Saving...' : 'Save'}
           </button>
@@ -60,25 +60,25 @@ function PopOutEditor() {
       {/* Split view */}
       <div class="flex flex-1 overflow-hidden">
         {/* Edit pane */}
-        <div class="w-1/2 border-r border-gray-200 flex flex-col">
-          <div class="px-3 py-1.5 border-b border-gray-100 bg-gray-50">
-            <span class="text-xs font-medium text-gray-500">Markdown</span>
+        <div class="w-1/2 border-r border-border flex flex-col">
+          <div class="px-3 py-1.5 border-b border-border-light bg-ivory">
+            <span class="text-xs font-medium text-ink-muted">Markdown</span>
           </div>
           <textarea
             value={editContent}
             onInput={(e) => setEditContent((e.target as HTMLTextAreaElement).value)}
-            class="flex-1 p-4 text-sm font-mono resize-none border-none focus:outline-none"
+            class="flex-1 p-4 text-sm font-mono resize-none border-none focus:outline-none bg-surface text-ink"
             spellcheck={false}
           />
         </div>
 
         {/* Preview pane */}
         <div class="w-1/2 flex flex-col">
-          <div class="px-3 py-1.5 border-b border-gray-100 bg-gray-50">
-            <span class="text-xs font-medium text-gray-500">Preview</span>
+          <div class="px-3 py-1.5 border-b border-border-light bg-ivory">
+            <span class="text-xs font-medium text-ink-muted">Preview</span>
           </div>
           <div
-            class="flex-1 p-4 overflow-y-auto prose-sm"
+            class="flex-1 p-4 overflow-y-auto prose"
             dangerouslySetInnerHTML={{ __html: renderMarkdown(editContent) }}
           />
         </div>

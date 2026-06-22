@@ -33,76 +33,70 @@ export function CategoryEditor({ category, onChange, onDelete }: CategoryEditorP
   function removeExample(i: number) { updateField('examples', category.examples.filter((_, idx) => idx !== i)); }
 
   return (
-    <div class="bg-white rounded-lg border border-gray-200 overflow-hidden">
-      {/* Header - always visible */}
-      <div class="flex items-center gap-2 px-3 py-2 cursor-pointer" onClick={() => setExpanded(!expanded)}>
-        <span class="text-gray-400 text-xs">{expanded ? '▼' : '▶'}</span>
+    <div class="bg-surface rounded-md border border-border overflow-hidden">
+      <div class="flex items-center gap-2 px-3 py-2.5 cursor-pointer" onClick={() => setExpanded(!expanded)}>
+        <span class="text-ink-muted text-[10px]">{expanded ? '▼' : '▶'}</span>
         <input
           type="text"
           value={category.name}
           onInput={(e) => updateField('name', (e.target as HTMLInputElement).value)}
           onClick={(e) => e.stopPropagation()}
-          class="flex-1 text-sm font-medium bg-transparent border-none focus:outline-none focus:ring-1 focus:ring-green-500 rounded px-1"
+          class="flex-1 text-sm font-medium bg-transparent border-none focus:outline-none focus:ring-1 focus:ring-accent/30 rounded px-1 text-ink"
         />
-        <label class="flex items-center gap-1" onClick={(e) => e.stopPropagation()}>
+        <label class="flex items-center gap-1.5" onClick={(e) => e.stopPropagation()}>
           <input
             type="checkbox"
             checked={category.enabled}
             onChange={() => updateField('enabled', !category.enabled)}
-            class="rounded text-green-500"
+            class="accent-accent"
           />
-          <span class="text-xs text-gray-500">Enabled</span>
+          <span class="text-[11px] text-ink-muted">On</span>
         </label>
       </div>
 
-      {/* Expanded body */}
       {expanded && (
-        <div class="px-3 pb-3 space-y-3 border-t border-gray-100">
-          {/* Description */}
-          <div>
-            <label class="text-xs text-gray-500 block mb-1">Description</label>
+        <div class="px-3 pb-3 space-y-3 border-t border-border-light">
+          <div class="pt-3">
+            <label class="text-[11px] text-ink-muted block mb-1">Description</label>
             <textarea
               value={category.description}
               onInput={(e) => updateField('description', (e.target as HTMLTextAreaElement).value)}
-              class="w-full text-sm border border-gray-200 rounded p-2 focus:outline-none focus:ring-1 focus:ring-green-500"
+              class="w-full text-sm bg-ivory border border-border rounded-md p-2.5 focus:outline-none focus:ring-2 focus:ring-accent/30 focus:border-accent text-ink"
               rows={2}
             />
           </div>
 
-          {/* Extraction hints */}
           <div>
-            <label class="text-xs text-gray-500 block mb-1">Extraction Hints</label>
+            <label class="text-[11px] text-ink-muted block mb-1">Extraction Hints</label>
             {category.extractionHints.map((hint, i) => (
-              <div key={i} class="flex gap-1 mb-1">
+              <div key={i} class="flex gap-1 mb-1.5">
                 <input
                   type="text" value={hint}
                   onInput={(e) => updateHint(i, (e.target as HTMLInputElement).value)}
-                  class="flex-1 text-sm border border-gray-200 rounded px-2 py-1 focus:outline-none focus:ring-1 focus:ring-green-500"
+                  class="flex-1 text-sm bg-ivory border border-border rounded-md px-2.5 py-1.5 focus:outline-none focus:ring-2 focus:ring-accent/30 focus:border-accent text-ink"
                 />
-                <button onClick={() => removeHint(i)} class="text-xs text-red-400 px-1 hover:text-red-600">✕</button>
+                <button onClick={() => removeHint(i)} class="text-xs text-rose px-1.5 hover:bg-rose-faint rounded transition-colors">✕</button>
               </div>
             ))}
-            <button onClick={addHint} class="text-xs text-green-600 hover:text-green-700">+ Add hint</button>
+            <button onClick={addHint} class="text-xs text-accent hover:text-accent-hover font-medium transition-colors">+ Add hint</button>
           </div>
 
-          {/* Example facts */}
           <div>
-            <label class="text-xs text-gray-500 block mb-1">Example Facts</label>
+            <label class="text-[11px] text-ink-muted block mb-1">Example Facts</label>
             {category.examples.map((ex, i) => (
-              <div key={i} class="flex gap-1 mb-1">
+              <div key={i} class="flex gap-1 mb-1.5">
                 <input
                   type="text" value={ex}
                   onInput={(e) => updateExample(i, (e.target as HTMLInputElement).value)}
-                  class="flex-1 text-sm border border-gray-200 rounded px-2 py-1 focus:outline-none focus:ring-1 focus:ring-green-500"
+                  class="flex-1 text-sm bg-ivory border border-border rounded-md px-2.5 py-1.5 focus:outline-none focus:ring-2 focus:ring-accent/30 focus:border-accent text-ink"
                 />
-                <button onClick={() => removeExample(i)} class="text-xs text-red-400 px-1 hover:text-red-600">✕</button>
+                <button onClick={() => removeExample(i)} class="text-xs text-rose px-1.5 hover:bg-rose-faint rounded transition-colors">✕</button>
               </div>
             ))}
-            <button onClick={addExample} class="text-xs text-green-600 hover:text-green-700">+ Add example</button>
+            <button onClick={addExample} class="text-xs text-accent hover:text-accent-hover font-medium transition-colors">+ Add example</button>
           </div>
 
-          {/* Delete */}
-          <button onClick={() => onDelete(category.id)} class="text-xs text-red-500 hover:text-red-700">
+          <button onClick={() => onDelete(category.id)} class="text-xs text-rose hover:text-rose font-medium">
             Delete category
           </button>
         </div>

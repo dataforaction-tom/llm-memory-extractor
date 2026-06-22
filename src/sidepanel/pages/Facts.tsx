@@ -56,28 +56,26 @@ export function Facts() {
   }
 
   return (
-    <div class="p-4 space-y-4">
-      {/* Search */}
+    <div class="p-4 space-y-3">
       <input
         type="text"
         placeholder="Search facts..."
         value={filter.search}
         onInput={(e) => setFilter({ ...filter, search: (e.target as HTMLInputElement).value })}
-        class="w-full px-3 py-2 text-sm border border-gray-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-green-500"
+        class="w-full px-3 py-2 text-sm bg-surface border border-border rounded-md focus:outline-none focus:ring-2 focus:ring-accent/30 focus:border-accent placeholder:text-ink-muted"
       />
 
       {mergeNotice && (
-        <div class="px-3 py-2 bg-green-50 border border-green-200 rounded-lg text-xs text-green-700">
+        <div class="px-3 py-2 bg-sage-faint border border-sage-light rounded-md text-xs text-sage">
           {mergeNotice}
         </div>
       )}
 
-      {/* Filter bar */}
       <div class="flex gap-2">
         <select
           value={filter.status}
           onChange={(e) => setFilter({ ...filter, status: (e.target as HTMLSelectElement).value })}
-          class="text-xs px-2 py-1 border border-gray-200 rounded"
+          class="text-xs px-2 py-1.5 bg-surface border border-border rounded-md text-ink-secondary"
         >
           <option value="all">All status</option>
           <option value="pending">Pending</option>
@@ -87,27 +85,28 @@ export function Facts() {
         <select
           value={filter.category}
           onChange={(e) => setFilter({ ...filter, category: (e.target as HTMLSelectElement).value })}
-          class="text-xs px-2 py-1 border border-gray-200 rounded"
+          class="text-xs px-2 py-1.5 bg-surface border border-border rounded-md text-ink-secondary"
         >
           <option value="all">All categories</option>
           {categories.map(c => <option key={c} value={c}>{c}</option>)}
         </select>
       </div>
 
-      {/* Bulk actions */}
       {pendingCount > 0 && (
-        <div class="flex items-center justify-between bg-yellow-50 border border-yellow-200 rounded-lg px-3 py-2">
-          <span class="text-sm text-yellow-700">{pendingCount} pending review</span>
-          <button onClick={confirmAll} class="text-xs px-3 py-1 bg-green-500 text-white rounded hover:bg-green-600">
+        <div class="flex items-center justify-between bg-ochre-faint border border-ochre-light rounded-md px-3 py-2">
+          <span class="text-xs text-ochre font-medium">{pendingCount} pending review</span>
+          <button onClick={confirmAll} class="text-xs px-3 py-1 bg-accent text-surface rounded-md hover:bg-accent-hover transition-colors">
             Confirm All
           </button>
         </div>
       )}
 
-      {/* Fact list */}
       <div class="space-y-2">
         {filteredFacts.length === 0 ? (
-          <p class="text-sm text-gray-500 text-center py-8">No facts found.</p>
+          <div class="text-center py-12">
+            <p class="text-sm text-ink-muted">No facts found</p>
+            <p class="text-xs text-ink-muted mt-1">Capture a conversation to start building your memory</p>
+          </div>
         ) : (
           filteredFacts.map(fact => (
             <FactCard key={fact.id} fact={fact} onConfirm={handleConfirm} onReject={handleReject} onDelete={handleDelete} />
